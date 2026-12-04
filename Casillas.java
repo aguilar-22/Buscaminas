@@ -1,51 +1,76 @@
-
+/**
+ * Representa una casilla del tablero de Buscaminas.
+ * Guarda su posición y si contiene una mina.
+ */
 public class Casillas {
+    // Posición de esta casilla dentro del tablero.
     private int posFila;
     private int posColumna;
+
+    // Es true si la casilla tiene una mina.
     private boolean mina;
 
+    /**
+     * Crea una casilla en la fila y columna indicadas.
+     *
+     * @param posFila fila de la casilla
+     * @param posColumna columna de la casilla
+     */
     public Casillas(int posFila, int posColumna) {
         this.posFila = posFila;
         this.posColumna = posColumna;
     }
-    
-    
 
     /**
-     * @return the posFila
+     * Devuelve la fila donde está la casilla.
+     *
+     * @return número de fila
      */
     public int getPosFila() {
         return posFila;
     }
 
     /**
-     * @param posFila the posFila to set
+     * Cambia la fila de la casilla.
+     *
+     * @param posFila nueva fila
      */
     public void setPosFila(int posFila) {
         this.posFila = posFila;
     }
 
     /**
-     * @return the posColumna
+     * Devuelve la columna donde está la casilla.
+     *
+     * @return número de columna
      */
     public int getPosColumna() {
         return posColumna;
     }
 
     /**
-     * @param posColumna the posColumna to set
+     * Cambia la columna de la casilla.
+     *
+     * @param posColumna nueva columna
      */
     public void setPosColumna(int posColumna) {
         this.posColumna = posColumna;
     }
 
     /**
-     * @return the mina
+     * Indica si esta casilla contiene una mina.
+     *
+     * @return true si tiene una mina; false si no tiene
      */
     public boolean isMina() {
         return mina;
     }
-    
+
+    /**
+     * Cambia el estado de la mina en esta casilla.
+     *
+     * @param mina true para colocar una mina; false para quitarla
+     */
     public void setMina(boolean mina) {
         this.mina = mina;
     }

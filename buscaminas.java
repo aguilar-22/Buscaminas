@@ -4,19 +4,23 @@ import java.util.HashMap;
 import java.util.List;
 
 /**
- * Muestra un tablero de 35 casillas con Processing.
- * Las casillas cambian de color al pasar el mouse o hacer clic.
+ * Dibuja el tablero de Buscaminas con Processing
+ * y consulta TableroBuscaminas para mostrar las minas.
  */
 public class buscaminas extends PApplet {
 
+    // El tablero visual tendrá 7 filas y 5 columnas.
     private final int TOTAL_FILAS = 7;
     private final int TOTAL_COLUMNAS = 5;
 
-    // Espacio reservado para el título encima del tablero.
+    // Espacio libre entre el título y el tablero.
     private final float ESPACIO_TITULO = 70;
 
-    // Guarda las propiedades de todas las casillas.
+    // Lista con los datos visuales de cada casilla.
     private List<HashMap<String, Object>> quadList;
+
+    // Tablero que guarda cuáles casillas tienen minas.
+    private TableroBuscaminas tableroMina;
 
     // Medidas y apariencia de las casillas.
     private float ancho = 75;
@@ -24,57 +28,60 @@ public class buscaminas extends PApplet {
     private float radio = 6;
     private float separacion = 10;
 
-    // Coordenada inicial del tablero.
+    // Punto desde donde empieza a dibujarse el tablero.
     private float offsetX;
     private float offsetY;
 
     /**
-     * Define el tamaño de la ventana.
+     * Define el tamaño de la ventana de Processing.
      */
     public void settings() {
         size(600, 600);
     }
 
     /**
-     * Configura el título, centra el tablero y crea las 35 casillas.
+     * Prepara la ventana, crea el tablero con minas
+     * y guarda la posición de cada casilla visual.
      */
     public void setup() {
         surface.setTitle("Buscaminas");
 
-        // Calcula el ancho y alto total que ocupará el tablero.
+        // Crea un tablero de 7 filas, 5 columnas y 5 minas.
+        tableroMina = new TableroBuscaminas(
+            TOTAL_FILAS,
+            TOTAL_COLUMNAS,
+            5
+        );
+
+        // Calcula el espacio total que ocuparán las casillas.
         float anchoTablero =
             TOTAL_COLUMNAS * ancho + (TOTAL_COLUMNAS - 1) * separacion;
 
         float altoTablero =
             TOTAL_FILAS * alto + (TOTAL_FILAS - 1) * separacion;
 
-        // Centra el tablero horizontalmente.
+        // Centra el tablero dentro de la ventana.
         offsetX = (width - anchoTablero) / 2;
 
-        // Centra el tablero debajo del espacio reservado para el título.
         offsetY = ESPACIO_TITULO
             + (height - ESPACIO_TITULO - altoTablero) / 2;
 
         quadList = new ArrayList<HashMap<String, Object>>();
 
+        // Recorre las posiciones y crea las casillas visuales.
         int fila = 0;
-        int contador = 0;
 
-        // Recorre las filas para crear las casillas.
         while (fila < TOTAL_FILAS) {
             int columna = 0;
 
-            // Recorre las columnas y calcula la posición de cada casilla.
             while (columna < TOTAL_COLUMNAS) {
                 float x = offsetX + columna * (ancho + separacion);
                 float y = offsetY + fila * (alto + separacion);
 
                 HashMap<String, Object> nuevaCasilla =
-                    createQuad(x, y, ancho, alto, radio);
+                    createQuad(x, y, ancho, alto, radio, fila, columna);
 
                 quadList.add(nuevaCasilla);
-
-                contador++;
                 columna++;
             }
 
@@ -83,23 +90,22 @@ public class buscaminas extends PApplet {
     }
 
     /**
-     * Dibuja el fondo, las casillas y el título en cada cuadro de animación.
+     * Dibuja el fondo, todas las casillas y el título.
      */
     @Override
     public void draw() {
-        // Fondo azul claro, en lugar del gris.
         background(230, 241, 248);
 
+        // Dibuja cada casilla guardada en la lista.
         int i = 0;
 
-        // Dibuja todas las casillas.
         while (i < quadList.size()) {
             HashMap<String, Object> casilla = quadList.get(i);
             drawQuad(casilla);
             i++;
         }
 
-        // Dibuja el título centrado en la parte superior de la ventana.
+        // Dibuja el título en la parte superior.
         fill(30, 60, 80);
         textAlign(CENTER, CENTER);
         textSize(32);
@@ -107,18 +113,27 @@ public class buscaminas extends PApplet {
     }
 
     /**
-     * Crea una casilla y guarda su posición, tamaño y estado.
+     * Crea los datos de una casilla visual y guarda
+     * también su fila y columna para consultar las minas.
      *
-     * @param x posición horizontal de la casilla
-     * @param y posición vertical de la casilla
+     * @param x posición horizontal
+     * @param y posición vertical
      * @param width ancho de la casilla
      * @param height alto de la casilla
      * @param radius curva de las esquinas
+     * @param fila fila de la casilla en el tablero
+     * @param columna columna de la casilla en el tablero
      * @return mapa con las propiedades de la casilla
      */
     public HashMap<String, Object> createQuad(
-        float x, float y, float width, float height, float radius) {
-
+        float x,
+        float y,
+        float width,
+        float height,
+        float radius,
+        int fila,
+        int columna
+    ) {
         HashMap<String, Object> casilla = new HashMap<String, Object>();
 
         casilla.put("x", x);
@@ -127,14 +142,17 @@ public class buscaminas extends PApplet {
         casilla.put("height", height);
         casilla.put("radius", radius);
         casilla.put("selected", false);
+        casilla.put("fila", fila);
+        casilla.put("columna", columna);
 
         return casilla;
     }
 
     /**
-     * Dibuja una casilla con un color según su estado.
+     * Dibuja una casilla. Si fue seleccionada y tiene mina,
+     * la pinta de rojo y muestra un asterisco.
      *
-     * @param casilla mapa con las propiedades de la casilla
+     * @param casilla datos visuales de la casilla
      */
     public void drawQuad(HashMap<String, Object> casilla) {
         float x = (Float) casilla.get("x");
@@ -142,25 +160,42 @@ public class buscaminas extends PApplet {
         float anchoCasilla = (Float) casilla.get("width");
         float altoCasilla = (Float) casilla.get("height");
         float curva = (Float) casilla.get("radius");
-        boolean seleccionada = (Boolean) casilla.get("selected");
 
-        // El color cambia si está seleccionada o si el mouse está encima.
-        if (seleccionada) {
-            fill(36, 99, 145);       // Azul para una casilla seleccionada.
+        boolean seleccionada = (Boolean) casilla.get("selected");
+        int fila = (Integer) casilla.get("fila");
+        int columna = (Integer) casilla.get("columna");
+
+        // Consulta al tablero si esta posición tiene una mina.
+        boolean hayMina = tableroMina.tieneMina(fila, columna);
+
+        // El color depende de si está seleccionada,
+        // si contiene una mina o si el cursor está encima.
+        if (seleccionada && hayMina) {
+            fill(200, 40, 40);
+        } else if (seleccionada) {
+            fill(36, 99, 145);
         } else if (isMouseOver(casilla)) {
-            fill(22, 96, 125);       // Azul oscuro al pasar el mouse.
+            fill(22, 96, 125);
         } else {
-            fill(34, 139, 87);       // Verde para una casilla normal.
+            fill(34, 139, 87);
         }
 
         rect(x, y, anchoCasilla, altoCasilla, curva);
+
+        // Muestra el asterisco si se seleccionó una casilla con mina.
+        if (seleccionada && hayMina) {
+            fill(255);
+            textAlign(CENTER, CENTER);
+            textSize(24);
+            text("*", x + anchoCasilla / 2, y + altoCasilla / 2);
+        }
     }
 
     /**
      * Comprueba si el cursor está dentro de una casilla.
      *
-     * @param casilla mapa con la posición y el tamaño de la casilla
-     * @return true si el mouse está dentro; false si está afuera
+     * @param casilla datos visuales de la casilla
+     * @return true si el cursor está dentro; false si está fuera
      */
     public boolean isMouseOver(HashMap<String, Object> casilla) {
         float x = (Float) casilla.get("x");
@@ -175,7 +210,8 @@ public class buscaminas extends PApplet {
     }
 
     /**
-     * Cambia el estado de la casilla cuando se hace clic izquierdo.
+     * Cambia el estado de la casilla sobre la que se hace
+     * clic izquierdo.
      */
     @Override
     public void mouseClicked() {
@@ -196,7 +232,7 @@ public class buscaminas extends PApplet {
     }
 
     /**
-     * Inicia el programa de Processing.
+     * Inicia el programa visual de Processing.
      *
      * @param args argumentos de inicio
      */
