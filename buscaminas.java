@@ -13,6 +13,13 @@ public class buscaminas extends PApplet {
     private final int TOTAL_FILAS = 7;
     private final int TOTAL_COLUMNAS = 5;
 
+    // Objeto encargado de generar las pistas numéricas.
+   GeneradorPistas generadorPistas;
+
+
+    
+
+
     // Espacio libre entre el título y el tablero.
     private final float ESPACIO_TITULO = 70;
 
@@ -21,6 +28,8 @@ public class buscaminas extends PApplet {
 
     // Tablero que guarda cuáles casillas tienen minas.
     private TableroBuscaminas tableroMina;
+
+    
 
     // Medidas y apariencia de las casillas.
     private float ancho = 75;
@@ -52,6 +61,12 @@ public class buscaminas extends PApplet {
             TOTAL_COLUMNAS,
             5
         );
+
+        // Crea el objeto encargado de generar las pistas numéricas.
+        generadorPistas = new GeneradorPistas();
+
+        // Calcula y guarda las pistas numéricas de todas las casillas.
+        generadorPistas.generarPistas(tableroMina);
 
         // Calcula el espacio total que ocuparán las casillas.
         float anchoTablero =
@@ -189,6 +204,19 @@ public class buscaminas extends PApplet {
             textSize(24);
             text("*", x + anchoCasilla / 2, y + altoCasilla / 2);
         }
+    
+       // Muestra el número de minas alrededor si la casilla no tiene mina.
+       if (seleccionada && !hayMina) {
+       int numero = tableroMina.casillas[fila][columna].getMinasAlrededor();
+
+        if (numero > 0) {
+        fill(255);
+        textAlign(CENTER, CENTER);
+        textSize(24);
+        text(numero, x + anchoCasilla / 2, y + altoCasilla / 2);
+    }
+}
+    
     }
 
     /**

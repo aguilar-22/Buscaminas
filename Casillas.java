@@ -6,6 +6,11 @@ public class Casillas {
     // Posición de esta casilla dentro del tablero.
     private int posFila;
     private int posColumna;
+    /**
+    * Guarda la cantidad de minas que hay alrededor de esta casilla.
+    * Este valor se utiliza como pista numérica cuando se revela la casilla.
+    */
+     private int minasAlrededor;
 
     // Es true si la casilla tiene una mina.
     private boolean mina;
@@ -74,4 +79,21 @@ public class Casillas {
     public void setMina(boolean mina) {
         this.mina = mina;
     }
+
+
+    /**
+    * Guarda la cantidad de minas que hay alrededor de la casilla.
+   */
+    public void setMinasAlrededor(int minasAlrededor) {
+    this.minasAlrededor = minasAlrededor;
+     }
+ 
+     /**
+     * Obtiene la cantidad de minas que hay alrededor de la casilla.
+     */
+    public int getMinasAlrededor() {
+    return minasAlrededor;
+    }
+
+
 }
