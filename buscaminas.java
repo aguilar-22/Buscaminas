@@ -209,9 +209,71 @@ public class buscaminas extends PApplet {
         return dentroX && dentroY;
     }
 
-    /**
-     * Cambia el estado de la casilla sobre la que se hace
-     * clic izquierdo.
+
+
+/**
+ * Busca en la lista visual la casilla que corresponde a una fila y columna.
+ *
+ * @param fila fila buscada
+ * @param columna columna buscada
+ * @return el HashMap de esa casilla o null si no existe
+ */
+public HashMap<String, Object> buscarCasilla(int fila, int columna) {
+    int i = 0;
+
+    while (i < quadList.size()) {
+        HashMap<String, Object> casilla = quadList.get(i);
+        int fCasilla = (Integer) casilla.get("fila");
+        int cCasilla = (Integer) casilla.get("columna");
+
+        if (fCasilla == fila && cCasilla == columna) {
+            return casilla;
+        }
+
+        i++;
+    }
+
+    return null;
+}
+
+/**
+ * Cuenta cuantas minas hay en las 8 casillas vecinas.
+ *
+ * @param fila fila de la casilla actual
+ * @param columna columna de la casilla actual
+ * @return cantidad de minas alrededor
+ */
+public int contarMinasVecinas(int fila, int columna) {
+    int total = 0;
+
+    for (int df = -1; df <= 1; df++) {
+        for (int dc = -1; dc <= 1; dc++) {
+            if (df == 0 && dc == 0) {
+                continue;
+            }
+
+            int fVecina = fila + df;
+            int cVecina = columna + dc;
+
+            if (
+                fVecina >= 0 &&
+                fVecina < TOTAL_FILAS &&
+                cVecina >= 0 &&
+                cVecina < TOTAL_COLUMNAS
+            ) {
+                if (tableroMina.tieneMina(fVecina, cVecina)) {
+                    total++;
+                }
+            }
+        }
+    }
+
+    return total;
+}
+
+/**
+     * Revela la casilla sobre la que se hace clic izquierdo
+     * y expande si no tiene minas vecinas.
      */
     @Override
     public void mouseClicked() {
@@ -222,11 +284,59 @@ public class buscaminas extends PApplet {
                 HashMap<String, Object> casilla = quadList.get(i);
 
                 if (isMouseOver(casilla)) {
-                    boolean estadoActual = (Boolean) casilla.get("selected");
-                    casilla.put("selected", !estadoActual);
+                    int fila = (Integer) casilla.get("fila");
+                    int columna = (Integer) casilla.get("columna");
+                    revelarCasilla(fila, columna);
+                    break;
                 }
 
                 i++;
+            }
+        }
+    }
+
+    /**
+     * Revela una casilla y, si no tiene minas alrededor,
+     * abre de forma recursiva las casillas vecinas.
+     *
+     * @param fila fila de la casilla en el tablero
+     * @param columna columna de la casilla en el tablero
+     */
+    public void revelarCasilla(int fila, int columna) {
+        if (
+            fila < 0 ||
+            fila >= TOTAL_FILAS ||
+            columna < 0 ||
+            columna >= TOTAL_COLUMNAS
+        ) {
+            return;
+        }
+
+        HashMap<String, Object> casilla = buscarCasilla(fila, columna);
+        if (casilla == null) {
+            return;
+        }
+
+        boolean yaRevelada = (Boolean) casilla.get("selected");
+        if (yaRevelada) {
+            return;
+        }
+
+        casilla.put("selected", true);
+
+        if (tableroMina.tieneMina(fila, columna)) {
+            return;
+        }
+
+        int minasCerca = contarMinasVecinas(fila, columna);
+
+        if (minasCerca == 0) {
+            for (int df = -1; df <= 1; df++) {
+                for (int dc = -1; dc <= 1; dc++) {
+                    if (df != 0 || dc != 0) {
+                        revelarCasilla(fila + df, columna + dc);
+                    }
+                }
             }
         }
     }
